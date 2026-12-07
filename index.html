@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>⚽ Football Wrapped 2026 – Demo Rive</title>
+<style>
+  :root { --bg:#0c0a0b; --panel:#151213; --line:#2c2527; --text:#f4efe9; --muted:#a39a96;
+    --accent:#f89521; --coral:#f07b74; --err:#ff5a5f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; color:var(--text);
+    background: radial-gradient(1100px 700px at 25% 15%, #2a1416 0%, var(--bg) 60%);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .app { display:grid; grid-template-columns: minmax(340px,1fr) minmax(380px,520px); height:100vh; }
+
+  /* Stage */
+  .stage { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; min-height:0; }
+  .phone { position:relative; border-radius:40px; padding:10px; background:#000;
+    box-shadow: 0 0 0 2px #3a3134, 0 30px 80px rgba(0,0,0,.6); }
+  .screen { position:relative; height:min(calc(100vh - 150px), 844px); aspect-ratio: 390 / 844; border-radius:30px; overflow:hidden; background:#000; }
+  .screen video, .screen canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .screen video { object-fit:cover; opacity:0; transition:opacity .25s; }
+  .screen video.on, #ytHost.on { opacity:1; }
+  #ytHost { position:absolute; inset:0; overflow:hidden; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #ytHost iframe { position:absolute; border:0; }
+  .video-box .yt-thumb { width:100%; max-height:180px; object-fit:cover; border-radius:8px; display:none; }
+  .video-box .yt-thumb.has { display:block; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; padding:6px 10px; font-size:12.5px; }
+  .seg button.on { background:var(--accent); color:#000; }
+  .vsrc { font-size:12px; color:var(--muted); }
+  .vsrc b { color:var(--accent); }
+  .screen canvas { background:transparent; }
+  .loading { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); }
+  .dots { display:flex; gap:6px; }
+  .dots i { width:34px; height:4px; border-radius:2px; background:#3a3134; }
+  .dots i.on { background:var(--accent); box-shadow:0 0 8px var(--accent); }
+  .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  button, .btn { background:#221c1e; color:var(--text); border:1px solid var(--line); border-radius:999px;
+    padding:7px 14px; font:inherit; cursor:pointer; }
+  button:hover, .btn:hover { background:#2e2628; }
+  button.primary { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
+  .switch { display:inline-flex; gap:6px; align-items:center; color:var(--muted); cursor:pointer; user-select:none; }
+
+  /* Panel */
+  .panel { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  .panel header { padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs a { padding:6px 14px; border-radius:999px; border:1px solid var(--line); color:var(--muted); text-decoration:none; font-size:13px; }
+  .tabs a:hover { color:var(--text); background:#2e2628; }
+  .tabs a.on { background:var(--accent); border-color:var(--accent); color:#000; font-weight:600; }
+  .panel h1 { font-size:17px; margin:0 0 4px; }
+  .desc { color:var(--muted); font-size:12.5px; }
+  .scroll { overflow-y:auto; padding:4px 18px 18px; flex:1; }
+  details { border-bottom:1px solid var(--line); }
+  summary { cursor:pointer; padding:11px 0; font-weight:600; list-style:none; display:flex; justify-content:space-between; }
+  summary::after { content:"▸"; color:var(--muted); } details[open] summary::after { content:"▾"; }
+  summary .tag { color:var(--muted); font-weight:400; font-size:12px; margin-left:6px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; padding-bottom:14px; }
+  .f { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .f.wide { grid-column:1 / -1; }
+  .f label { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:6px; }
+  .f label code { color:#6e6567; font-size:10.5px; }
+  input, textarea { background:#0e0b0c; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font:inherit; width:100%; }
+  input:focus, textarea:focus { outline:none; border-color:var(--accent); }
+  .sep { grid-column:1 / -1; border-top:1px dashed var(--line); margin:2px 0; }
+  .imgrow { display:flex; gap:8px; align-items:center; }
+  .thumb { width:52px; height:52px; flex:none; border-radius:6px; border:1px dashed var(--line); background:#0e0b0c center/cover no-repeat;
+    display:grid; place-items:center; color:var(--muted); font-size:10px; cursor:pointer; text-align:center; }
+  .thumb.has { border-style:solid; color:transparent; }
+  .thumb.drag { border-color:var(--accent); }
+  .imgrow button, .imgrow .btn { padding:6px 10px; font-size:12.5px; white-space:nowrap; }
+  .pool { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; padding-bottom:14px; }
+  .pool .thumb { width:100%; height:auto; aspect-ratio:1; }
+  .video-box { display:flex; flex-direction:column; gap:8px; padding-bottom:14px; }
+  .video-box video { width:100%; max-height:180px; background:#000; border-radius:8px; display:none; }
+  .video-box video.has { display:block; }
+  footer { padding:12px 18px; border-top:1px solid var(--line); display:flex; gap:8px; flex-wrap:wrap; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#2b2b30; padding:9px 16px;
+    border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; width:min(640px,92vw); }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog textarea { height:50vh; font:12px/1.4 ui-monospace, Menlo, monospace; }
+  @media (max-width:900px) { .app { grid-template-columns:1fr; height:auto; } .screen { height:78vh; } .panel { border-left:0; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage">
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="phone">
+      <div class="screen">
+        <!-- The video sits BEHIND the Rive canvas. In scene #2 the Rive background turns transparent, so the clip shows
+             through while the header, titles and progress bar stay on top. -->
+        <video id="stageVideo" playsinline muted loop preload="auto"></video>
+        <div id="ytHost"><div id="ytPlayer"></div></div>
+        <canvas id="rive"></canvas>
+        <div class="loading" id="loading">Đang tải animation…</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnPrev" title="Phím ←">◀ Trước</button>
+      <button id="btnRestart" title="Phím R">↺ Chạy lại</button>
+      <button id="btnNext" title="Phím →">Sau ▶</button>
+      <label class="switch"><input type="checkbox" id="autoplay" checked> Tự chạy</label>
+      <label class="switch"><input type="checkbox" id="videoSound"> Tiếng video</label>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <header>
+      <nav class="tabs" id="tabs">
+        <a href="?theme=football" data-theme="football">⚽ Bóng đá</a>
+        <a href="?theme=stocks" data-theme="stocks">📉 Cổ phiếu</a>
+        <a href="place.html">📍 Listening Place</a>
+      </nav>
+      <h1 id="title">⚽ Football Wrapped 2026 · Dữ liệu</h1>
+      <div class="desc">Sửa chữ, thay ảnh (bấm ô ảnh hoặc kéo-thả file vào), ghép video cho hạng #2. Chữ đổi ngay khi gõ; ảnh và video đổi khi chọn xong.</div>
+    </header>
+    <div class="scroll" id="form"></div>
+    <footer>
+      <button class="primary" id="btnApply">Áp dụng &amp; chạy lại</button>
+      <button id="btnReset">Khôi phục mặc định</button>
+      <button id="btnJson">Nhập / Xuất JSON</button>
+    </footer>
+  </aside>
+</div>
+
+<dialog id="jsonDlg">
+  <form method="dialog">
+    <h3 style="margin-top:0">Dữ liệu JSON</h3>
+    <p class="desc">Dán JSON để nạp, hoặc sao chép JSON hiện tại để app dùng lại. Chỉ cần các trường muốn đổi. Ảnh/video là đường dẫn, link https (cho phép CORS) hoặc data URL; file chọn từ máy (blob:) không xuất được.</p>
+    <textarea id="jsonText" spellcheck="false"></textarea>
+    <div style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end">
+      <button type="button" id="btnCopyJson">Sao chép</button>
+      <button type="button" class="primary" id="btnLoadJson">Nạp vào animation</button>
+      <button value="close">Đóng</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/@rive-app/webgl2@2.57.0"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const C = n => `clubs/club_${n}.jpg`;
+  const S = n => `stocks/stock_${n}.png`;
+
+  // ---------------- Themes (one tab each, each with its own .riv) ----------------
+  // Paths match the "Wrapped" view model: headlineNum, songN/title, poolN, videoPoster, hasVideo…
+  const THEMES = {
+    football: {
+      title: "⚽ Football Wrapped 2026", src: "wrapped2026.riv",
+      nameLabel: "Tên (cầu thủ)", subLabel: "Phụ đề (CLB)",
+      defaults: {
+        headlineNum: "312", headline: " players kept you company",
+        sub: "But one rose above them all. Cue the countdown.",
+        topLabel: "Your top player", listTitle: "Your top players", shareLabel: "Share this story",
+        songs: [
+          { title: "Lionel Messi", artist: "Inter Miami", notePre: "You first watched him in ", noteHi: "March", notePost: " and went on to replay his highlights a whopping 186 times.", cover: C("barcelona") },
+          { title: "Cristiano Ronaldo", artist: "Al Nassr", notePre: "You replayed ", noteHi: "42", notePost: " of his goals the month you found him. Siuuu.", cover: C("alNassr") },
+          { title: "Kylian Mbappé", artist: "Real Madrid", notePre: "You watched ", noteHi: "9", notePost: " of his highlights in a single day. He really hit the spot.", cover: C("realMadrid") },
+          { title: "Lamine Yamal", artist: "FC Barcelona", notePre: "", noteHi: "", notePost: "", cover: C("barcelona") },
+          { title: "Erling Haaland", artist: "Manchester City", notePre: "", noteHi: "", notePost: "", cover: C("manCity") },
+        ],
+        pool: ["manUtd","liverpool","arsenal","chelsea","psg","bayern","acMilan","inter","juventus","dortmund","alHilal","liverpool","bayern"].map(C),
+        video: "", videoStart: 0, videoFit: "cover", videoPoster: "",
+      },
+    },
+    // Troll edition: most-traded stocks of 2026, all in the red. Numbers are made up for the demo.
+    stocks: {
+      title: "📉 Stocks Wrapped 2026", src: "wrapped2026stocks.riv",
+      nameLabel: "Mã cổ phiếu", subLabel: "Phụ đề (công ty · % lỗ)",
+      defaults: {
+        headlineNum: "47", headline: " mã cổ phiếu đã ghé qua tài khoản bạn",
+        sub: "Nhưng chỉ 3 mã đủ sức làm bạn mất ngủ cả năm. Đếm ngược nỗi đau nào.",
+        topLabel: "Mã đốt tiền số 1 của bạn", listTitle: "Top mã đốt tiền 2026", shareLabel: "Chia sẻ nỗi đau",
+        songs: [
+          { title: "FPT", artist: "FPT Corp · ▼ 41,2%", notePre: "Mua vì tin vào AI, giữ vì tin vào phép màu. Kết quả: ", noteHi: "-41,2%", notePost: ". AI cũng không cứu nổi bạn.", cover: S("FPT") },
+          { title: "HPG", artist: "Hòa Phát · ▼ 34,8%", notePre: "Thép thì cứng, tài khoản bạn thì mềm. Đu đỉnh xong rơi một mạch ", noteHi: "-34,8%", notePost: ". Cắt lỗ là gì, bạn chưa nghe bao giờ.", cover: S("HPG") },
+          { title: "VCB", artist: "Vietcombank · ▼ 27,4%", notePre: "Mã ngân hàng \"an toàn nhất sàn\" mà bạn vẫn lỗ ", noteHi: "-27,4%", notePost: ". Gửi tiết kiệm có phải sướng hơn không? Ra đê mà ở.", cover: S("VCB") },
+          { title: "SSI", artist: "Chứng khoán SSI · ▼ 19,6%", notePre: "", noteHi: "", notePost: "", cover: S("SSI") },
+          { title: "MWG", artist: "Thế Giới Di Động · ▼ 15,3%", notePre: "", noteHi: "", notePost: "", cover: S("MWG") },
+        ],
+        pool: ["VNM","VIC","VHM","MSN","TCB","MBB","ACB","VPB","STB","GAS","POW","DGC","NVL"].map(S),
+        video: "", videoStart: 0, videoFit: "cover", videoPoster: S("POSTER"),
+      },
+    },
+  };
+  const THEME = new URLSearchParams(location.search).get("theme") === "stocks" ? "stocks" : "football";
+  const T = THEMES[THEME];
+  const DEFAULTS = T.defaults;
+  document.title = `${T.title} – Demo Rive`;
+  $("title").textContent = `${T.title} · Dữ liệu`;
+  [...$("tabs").children].forEach(a => a.classList.toggle("on", a.dataset.theme === THEME));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let data = clone(DEFAULTS);
+
+  // ---------------- Form ----------------
+  const TEXT_TOP = [
+    ["headlineNum", "Số ở câu mở đầu"], ["headline", "Câu mở đầu"], ["sub", "Câu phụ", true],
+    ["topLabel", "Nhãn hạng #1"], ["listTitle", "Tiêu đề Top 5"], ["shareLabel", "Nút chia sẻ"],
+  ];
+  const SONG_FIELDS = [["title",T.nameLabel],["artist",T.subLabel],["notePre","Ghi chú – đầu"],["noteHi","Ghi chú – nổi bật"],["notePost","Ghi chú – cuối", true]];
+  const form = $("form");
+
+  function field(label, path, value, wide) {
+    const d = document.createElement("div"); d.className = "f" + (wide ? " wide" : "");
+    d.innerHTML = `<label>${label} <code>${path}</code></label>`;
+    const i = document.createElement("input"); i.value = value ?? ""; i.dataset.path = path;
+    i.oninput = () => { setPath(path, i.value); pushText(path, i.value); };
+    d.appendChild(i); return d;
+  }
+  function imgField(label, path, url, wide) {
+    const d = document.createElement("div"); d.className = "f" + (wide ? " wide" : "");
+    d.innerHTML = `<label>${label} <code>${path}</code></label>`;
+    const row = document.createElement("div"); row.className = "imgrow";
+    const th = thumb(path, url);
+    const u = document.createElement("input"); u.placeholder = "URL ảnh…"; u.value = url && !url.startsWith("blob:") ? url : "";
+    u.onchange = () => { if (u.value.trim()) setImage(path, u.value.trim(), th); };
+    row.append(th, u); d.appendChild(row); return d;
+  }
+  function thumb(path, url) {
+    const th = document.createElement("div"); th.className = "thumb"; th.textContent = "Chọn ảnh"; th.dataset.path = path;
+    paintThumb(th, url);
+    const pick = document.createElement("input"); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
+    pick.onchange = () => pick.files[0] && setImage(path, URL.createObjectURL(pick.files[0]), th);
+    th.onclick = () => pick.click();
+    th.ondragover = e => { e.preventDefault(); th.classList.add("drag"); };
+    th.ondragleave = () => th.classList.remove("drag");
+    th.ondrop = e => { e.preventDefault(); th.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) setImage(path, URL.createObjectURL(f), th); };
+    th.appendChild(pick); return th;
+  }
+  function paintThumb(th, url) { th.style.backgroundImage = url ? `url("${url}")` : ""; th.classList.toggle("has", !!url); }
+
+  function section(title, tag, open) {
+    const det = document.createElement("details"); det.open = !!open;
+    det.innerHTML = `<summary><span>${title}<span class="tag">${tag || ""}</span></span></summary>`;
+    const g = document.createElement("div"); g.className = "grid"; det.appendChild(g); form.appendChild(det); return g;
+  }
+
+  function buildForm() {
+    form.innerHTML = "";
+    let g = section("Chữ chung", "mở đầu, nhãn", true);
+    TEXT_TOP.forEach(([k, l, w]) => g.appendChild(field(l, k, data[k], w)));
+    data.songs.forEach((s, i) => {
+      const n = i + 1;
+      g = section(`Hạng #${n}`, n === 2 ? "· có video" : "", n <= 1);
+      SONG_FIELDS.forEach(([k, l, w]) => g.appendChild(field(l, `song${n}/${k}`, s[k], w)));
+      g.appendChild(imgField("Ảnh bìa / logo", `song${n}/cover`, s.cover, true));
+    });
+    // video
+    const det = document.createElement("details"); det.open = true;
+    det.innerHTML = `<summary><span>Video hạng #2<span class="tag">chạy sau cú zoom</span></span></summary>`;
+    const vb = document.createElement("div"); vb.className = "video-box";
+    vb.innerHTML = `<div class="desc">Dán link <b>YouTube</b> (watch, youtu.be, Shorts) hoặc link file mp4/webm, hoặc chọn file từ máy. Video phủ màn hình 390 × 844; chữ, header và thanh tiến trình vẫn nằm trên video. YouTube Shorts (dọc) lấp khung đẹp nhất.</div>
+      <div class="imgrow"><input id="videoUrl" placeholder="https://youtu.be/…  hoặc  https://…/clip.mp4"><button id="videoLoad">Nạp</button></div>
+      <div class="imgrow"><label class="btn">Chọn file video…<input type="file" id="videoFile" accept="video/*" hidden></label><button id="videoClear">Bỏ video</button></div>
+      <div class="grid" style="padding:0">
+        <div class="f"><label>Bắt đầu từ giây <code>videoStart</code></label><input id="videoStart" type="number" min="0" step="1"></div>
+        <div class="f"><label>Khớp khung <code>videoFit</code></label><div class="seg" id="videoFit"><button data-v="cover">Lấp đầy (cắt)</button><button data-v="contain">Vừa khung</button></div></div>
+      </div>
+      <div class="vsrc" id="videoSrc"></div>
+      <video id="videoPreview" muted playsinline controls></video>
+      <img class="yt-thumb" id="ytThumb" alt="">`;
+    det.appendChild(vb); form.appendChild(det);
+    const vg = document.createElement("div"); vg.className = "grid"; det.appendChild(vg);
+    vg.appendChild(imgField("Poster (tuỳ chọn, hiện khi chưa có video)", "videoPoster", data.videoPoster, true));
+    $("videoFile").onchange = e => e.target.files[0] && setVideo(URL.createObjectURL(e.target.files[0]));
+    $("videoUrl").value = data.video && !data.video.startsWith("blob:") ? data.video : "";
+    const loadUrl = () => {
+      const u = $("videoUrl").value.trim(), t = urlStart(u);
+      if (t != null) { data.videoStart = t; $("videoStart").value = t; }
+      setVideo(u);
+    };
+    $("videoLoad").onclick = loadUrl;
+    $("videoUrl").onkeydown = e => { if (e.key === "Enter") loadUrl(); };
+    $("videoClear").onclick = () => { $("videoUrl").value = ""; setVideo(""); };
+    $("videoStart").value = data.videoStart || 0;
+    $("videoStart").onchange = e => { data.videoStart = Math.max(0, +e.target.value || 0); syncVideo(true); };
+    [...$("videoFit").children].forEach(btn => btn.onclick = () => { data.videoFit = btn.dataset.v; paintFit(); layoutYT(); });
+    paintFit(); paintVideoPreview();
+    // pool
+    const pd = document.createElement("details");
+    pd.innerHTML = `<summary><span>Ảnh nền lưới<span class="tag">pool1 … pool13</span></span></summary>`;
+    const pg = document.createElement("div"); pg.className = "pool";
+    data.pool.forEach((u, i) => pg.appendChild(thumb(`pool${i + 1}`, u)));
+    pd.appendChild(pg); form.appendChild(pd);
+  }
+
+  function setPath(path, value) {
+    const m = path.match(/^song(\d)\/(\w+)$/);
+    if (m) data.songs[m[1] - 1][m[2]] = value;
+    else if (/^pool\d+$/.test(path)) data.pool[+path.slice(4) - 1] = value;
+    else data[path] = value;
+  }
+
+  // ---------------- Rive ----------------
+  let riveApp = null, storyVM = null, wrappedVM = null, scene = 0;
+  const imgToken = {};
+
+  function pushText(path, value) {
+    if (!wrappedVM) return;
+    try { const p = wrappedVM.string(path); if (p) p.value = value; } catch (e) { console.warn(path, e); }
+  }
+  async function pushImage(path, url) {
+    if (!wrappedVM) return;
+    const prop = wrappedVM.image(path); if (!prop) return console.warn("no image prop", path);
+    const token = (imgToken[path] = (imgToken[path] || 0) + 1);
+    if (!url) { prop.value = null; return; }
+    try {
+      const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      const img = await rive.decodeImage(bytes);
+      if (token !== imgToken[path]) { img.unref && img.unref(); return; }
+      prop.value = img; img.unref && img.unref();
+    } catch (e) { console.error(e); toast(`Không tải được ảnh ${path}`); }
+  }
+  function setImage(path, url, th) { setPath(path, url); if (th) paintThumb(th, url); pushImage(path, url); }
+
+  function pushAll() {
+    TEXT_TOP.forEach(([k]) => pushText(k, data[k]));
+    data.songs.forEach((s, i) => { SONG_FIELDS.forEach(([k]) => pushText(`song${i + 1}/${k}`, s[k])); pushImage(`song${i + 1}/cover`, s.cover); });
+    data.pool.forEach((u, i) => pushImage(`pool${i + 1}`, u));
+    pushImage("videoPoster", data.videoPoster);
+    applyVideo();
+  }
+
+  // ---------------- Video ----------------
+  // Two sources, both placed BEHIND the transparent Rive canvas:
+  //   • a file / mp4 URL  -> <video id="stageVideo">
+  //   • a YouTube link    -> YouTube IFrame player in #ytHost (muted autoplay, no controls)
+  const stageVideo = $("stageVideo"), ytHost = $("ytHost");
+  function ytId(u) {
+    const m = (u || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+    return m ? m[1] : null;
+  }
+  const isShorts = u => /youtube\.com\/shorts\//.test(u || "");
+  function urlStart(u) {
+    const m = (u || "").match(/[?&#](?:t|start)=(\d+)(?:s)?/); return m ? +m[1] : null;
+  }
+  function paintFit() { $("videoFit") && [...$("videoFit").children].forEach(b => b.classList.toggle("on", b.dataset.v === (data.videoFit || "cover"))); }
+  function setVideo(url) { data.video = url; applyVideo(); paintVideoPreview(); }
+  function paintVideoPreview() {
+    const p = $("videoPreview"), th = $("ytThumb"), src = $("videoSrc"); if (!p) return;
+    const id = ytId(data.video);
+    p.classList.toggle("has", !!data.video && !id);
+    if (data.video && !id) { if (p.src !== data.video) p.src = data.video; } else p.removeAttribute("src");
+    th.classList.toggle("has", !!id);
+    if (id) th.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; else th.removeAttribute("src");
+    src.innerHTML = !data.video ? "Chưa có video – khung VIDEO SLOT sẽ hiện." :
+      id ? `Nguồn: <b>YouTube</b> · ${id}${isShorts(data.video) ? " · Shorts (dọc)" : " · ngang 16:9"}` :
+      `Nguồn: <b>file video</b>`;
+  }
+
+  // YouTube IFrame API (loaded on first use)
+  let ytPlayer = null, ytReadyP = null, ytCurrent = null, ytWant = false;
+  function loadYTApi() {
+    if (ytReadyP) return ytReadyP;
+    ytReadyP = new Promise(res => {
+      if (window.YT && YT.Player) return res();
+      window.onYouTubeIframeAPIReady = res;
+      const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+    });
+    return ytReadyP;
+  }
+  async function ensureYT(id) {
+    await loadYTApi();
+    if (ytPlayer && ytCurrent === id) return ytPlayer;
+    if (ytPlayer) { ytCurrent = id; ytPlayer.cueVideoById({ videoId: id, startSeconds: +data.videoStart || 0 }); return ytPlayer; }
+    ytCurrent = id;
+    await new Promise(res => {
+      ytPlayer = new YT.Player("ytPlayer", {
+        width: 390, height: 844, videoId: id,
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1,
+          playsinline: 1, rel: 0, mute: 1, loop: 1, playlist: id, start: +data.videoStart || 0, origin: location.origin },
+        events: {
+          onReady: () => { layoutYT(); res(); },
+          // The browser/YouTube can pause a muted embed on its own (e.g. while it is still fading in).
+          // While scene #2 is on screen, resume it.
+          onStateChange: e => { if (ytWant && (e.data === 2 || e.data === 5 || e.data === -1)) setTimeout(() => ytWant && ytPlayer.playVideo(), 150); },
+          onError: e => toast(e.data === 101 || e.data === 150 ? "Video YouTube này không cho nhúng" : "Không phát được video YouTube"),
+        },
+      });
+    });
+    return ytPlayer;
+  }
+  // Cover / contain sizing for the iframe (YouTube can't object-fit)
+  function layoutYT() {
+    const f = ytHost.querySelector("iframe"); if (!f) return;
+    const W = ytHost.clientWidth, H = ytHost.clientHeight, a = isShorts(data.video) ? 9 / 16 : 16 / 9;
+    const cover = (data.videoFit || "cover") === "cover";
+    let w, h;
+    if ((a > W / H) === cover) { h = H; w = H * a; } else { w = W; h = W / a; }
+    // The iframe is made taller than the picture: YouTube letterboxes it, and its title bar / chrome lands
+    // in the extra band above the visible area instead of over the video.
+    const pad = 90;
+    Object.assign(f.style, { width: w + "px", height: h + 2 * pad + "px", left: (W - w) / 2 + "px", top: (H - h) / 2 - pad + "px" });
+  }
+  window.addEventListener("resize", layoutYT);
+
+  function applyVideo() {
+    const has = !!data.video, id = ytId(data.video);
+    if (has && !id) { if (stageVideo.src !== data.video) stageVideo.src = data.video; }
+    else { stageVideo.pause(); stageVideo.removeAttribute("src"); stageVideo.load(); }
+    if (id) ensureYT(id).then(() => syncVideo()); else if (ytPlayer) { ytPlayer.stopVideo(); ytCurrent = null; }
+    try { wrappedVM && (wrappedVM.boolean("hasVideo").value = has); } catch (e) { console.warn(e); }
+    syncVideo();
+  }
+  // Scene 3 (#2) state starts the clip; the Rive timeline fades the slot in ~1.9 s later.
+  let hideTimer = 0;
+  function syncVideo(restartNow) {
+    clearTimeout(hideTimer);
+    const id = ytId(data.video), start = +data.videoStart || 0, sound = $("videoSound").checked;
+    if (scene === 3 && data.video) {
+      if (id) {
+        if (!ytPlayer || ytCurrent !== id || !ytPlayer.seekTo) return;
+        layoutYT(); ytHost.classList.add("on"); ytWant = true;
+        sound ? ytPlayer.unMute() : ytPlayer.mute();
+        ytPlayer.seekTo(start, true); ytPlayer.playVideo();
+      } else {
+        stageVideo.classList.add("on");
+        stageVideo.currentTime = start;
+        stageVideo.muted = !sound;
+        stageVideo.play().catch(() => { stageVideo.muted = true; stageVideo.play().catch(() => {}); });
+      }
+    } else {
+      // keep it on during the 12-frame crossfade into the next scene
+      ytWant = false;
+      hideTimer = setTimeout(() => {
+        stageVideo.classList.remove("on"); stageVideo.pause();
+        ytHost.classList.remove("on"); ytPlayer && ytPlayer.pauseVideo && ytPlayer.pauseVideo();
+      }, 220);
+    }
+  }
+  $("videoSound").onchange = e => {
+    stageVideo.muted = !e.target.checked;
+    if (ytPlayer && ytPlayer.mute) e.target.checked ? ytPlayer.unMute() : ytPlayer.mute();
+  };
+
+  // Referenced sample images: load them from clubs/ or stocks/ so the first frame already has pictures.
+  function assetLoader(asset, bytes) {
+    if (!asset.isImage || (bytes && bytes.length)) return false;
+    const name = asset.name.replace(/\.\w+$/, "").replace(/_2$/, "");
+    const url = name.startsWith("stock_") ? `stocks/${name.replace("stock_crash_poster", "stock_POSTER")}.png`
+      : name.startsWith("club_") ? `clubs/${name}.jpg` : null;
+    if (!url) return false;
+    fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => rive.decodeImage(new Uint8Array(b)))
+      .then(img => { asset.setRenderImage(img); img.unref && img.unref(); })
+      .catch(() => {});
+    return true;
+  }
+
+  function fire(name) { try { storyVM.trigger(name).trigger(); } catch (e) { console.warn(e); } }
+
+  rive.Rive.suppressDeprecationWarnings = ["rive-events"]; // scene1..5 events drive the video sync
+  function start() {
+    riveApp = new rive.Rive({
+      src: T.src,
+      canvas: $("rive"),
+      autoplay: true,
+      stateMachine: "Story",
+      autoBind: true,
+      enableGPUCanvas: true,
+      assetLoader,
+      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+      onLoad: () => {
+        $("loading").remove();
+        riveApp.resizeDrawingSurfaceToCanvas();
+        storyVM = riveApp.viewModelInstance;
+        wrappedVM = storyVM && storyVM.viewModel("wrapped");
+        storyVM.boolean("autoplay").value = $("autoplay").checked;
+        pushAll();
+      },
+      onLoadError: e => { $("loading").textContent = `Không tải được ${T.src}`+". Hãy mở trang qua server cục bộ (xem README)."; console.error(e); },
+    });
+    riveApp.on(rive.EventType.RiveEvent, e => {
+      const m = /^scene(\d)$/.exec(e.data && e.data.name || ""); if (!m) return;
+      scene = +m[1];
+      [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < scene));
+      syncVideo();
+    });
+    window.addEventListener("resize", () => riveApp && riveApp.resizeDrawingSurfaceToCanvas());
+  }
+
+  // ---------------- Controls ----------------
+  $("btnPrev").onclick = () => fire("prev");
+  $("btnNext").onclick = () => fire("next");
+  $("btnRestart").onclick = () => fire("restart");
+  $("autoplay").onchange = e => { try { storyVM.boolean("autoplay").value = e.target.checked; } catch {} };
+  document.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight") fire("next"); else if (e.key === "ArrowLeft") fire("prev"); else if (e.key === "r") fire("restart");
+  });
+  $("btnApply").onclick = () => { pushAll(); fire("restart"); toast("Đã áp dụng"); };
+  $("btnReset").onclick = () => { data = clone(DEFAULTS); buildForm(); pushAll(); fire("restart"); toast("Đã khôi phục mặc định"); };
+
+  $("btnJson").onclick = () => { $("jsonText").value = JSON.stringify(exportable(), null, 2); $("jsonDlg").showModal(); };
+  $("btnCopyJson").onclick = () => navigator.clipboard.writeText($("jsonText").value).then(() => toast("Đã sao chép"));
+  $("btnLoadJson").onclick = () => {
+    try { loadData(JSON.parse($("jsonText").value)); $("jsonDlg").close(); toast("Đã nạp dữ liệu"); }
+    catch (e) { toast("JSON không hợp lệ"); }
+  };
+  function exportable() {
+    const o = clone(data); const strip = v => (typeof v === "string" && v.startsWith("blob:")) ? "" : v;
+    o.songs.forEach(s => s.cover = strip(s.cover)); o.pool = o.pool.map(strip); o.video = strip(o.video); o.videoPoster = strip(o.videoPoster);
+    return o;
+  }
+  function loadData(d) {
+    Object.keys(DEFAULTS).forEach(k => {
+      if (d[k] === undefined) return;
+      if (k === "songs") d.songs.forEach((s, i) => data.songs[i] && Object.assign(data.songs[i], s));
+      else if (k === "pool") d.pool.forEach((u, i) => { if (i < data.pool.length && u) data.pool[i] = u; });
+      else data[k] = d[k];
+    });
+    buildForm(); pushAll(); fire("restart");
+  }
+
+  // App hooks (WebView / iframe)
+  window.loadWrapped = loadData;
+  window.wrappedControl = fire;
+  window.addEventListener("message", e => {
+    const m = e.data || {};
+    if (m.type === "wrapped:load") loadData(m.data || {});
+    if (m.type === "wrapped:control") fire(m.action);
+  });
+
+  let tt; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1600); }
+
+  buildForm();
+  start();
+})();
+</script>
+</body>
+</html>
