@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Demo Rive</title>
+<style>
+  :root { --bg:#0b0a10; --panel:#141219; --line:#2a2633; --text:#f1eef6; --muted:#9d97a8; --accent:#c8f06c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; color:var(--text);
+    background: radial-gradient(1100px 700px at 25% 15%, #1d1530 0%, var(--bg) 60%);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .app { display:grid; grid-template-columns: minmax(340px,1fr) minmax(320px,440px); height:100vh; }
+  .stage { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; min-height:0; }
+  .phone { position:relative; border-radius:40px; padding:10px; background:#000; box-shadow:0 0 0 2px #33303d, 0 30px 80px rgba(0,0,0,.6); }
+  .screen { position:relative; height:min(calc(100vh - 130px), 844px); aspect-ratio:390 / 844; border-radius:30px; overflow:hidden; background:#000; }
+  .screen canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  .loading { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); text-align:center; padding:20px; }
+  .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  button { background:#1f1c27; color:var(--text); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font:inherit; cursor:pointer; }
+  button:hover { background:#2a2635; }
+  .switch { display:inline-flex; gap:6px; align-items:center; color:var(--muted); cursor:pointer; user-select:none; }
+  .panel { background:var(--panel); border-left:1px solid var(--line); padding:20px 22px; overflow-y:auto; }
+  .panel h1 { font-size:18px; margin:0 0 6px; }
+  .desc { color:var(--muted); font-size:13px; }
+  .desc b { color:var(--accent); font-weight:600; }
+  .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:22px 0 8px; }
+  .panel ol, .panel ul { margin:0; padding-left:20px; color:var(--text); font-size:13px; }
+  .panel li { margin:3px 0; }
+  kbd { background:#1f1c27; border:1px solid var(--line); border-radius:5px; padding:0 5px; font-size:12px; }
+  @media (max-width:900px) {
+    .app { grid-template-columns:1fr; height:auto; }
+    .screen { height:min(78vh, 844px); }
+    .panel { border-left:0; border-top:1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <canvas id="rive"></canvas>
+      <div class="loading" id="loading">Loading animation…</div>
+    </div></div>
+    <div class="controls">
+      <button id="btnPrev" title="Key ←">◀ Prev</button>
+      <button id="btnRestart" title="Key R">↺ Restart</button>
+      <button id="btnNext" title="Key →">Next ▶</button>
+      <label class="switch"><input type="checkbox" id="autoplay" checked> Autoplay</label>
+    </div>
+  </div>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script src="https://unpkg.com/@rive-app/webgl2@2.57.0"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // One player for the screens that have no data editor yet. Pick one with ?d=<key>.
+  const DEMOS = {
+    recap: {
+      title: "▶ Video Recap",
+      src: "recap/recap.riv", artboard: "Main", stateMachine: "Story",
+      desc: "A year-in-review video recap rebuilt in Rive: 22 scenes chained by one state machine. Use <b>Next</b> / <b>Prev</b> to jump between scenes.",
+      list: ["Intro", "Collage", "Channels intro", "Channel bubbles", "Top channels", "Special channel", "Live clock",
+             "Watch stages", "Stages overview", "Stage pages", "Topic count", "Topic pills", "Topic stack", "Artist marquee",
+             "Top artists", "Top songs", "Top podcasts", "Plane", "Wrap", "Tickets", "Badges", "Call to action"],
+    },
+    timemachine: {
+      title: "⏳ Time Machine 2026",
+      src: "wrapped-2026/wrapped2026place.riv", artboard: "Time Machine", stateMachine: "Time Machine",
+      desc: "\"Oh, and one more thing\": an intro over a violet warp, then one page per year from 2025 back to 2018. The theme cycles red / purple / green. Every word, number, colour and picture is data-bound (view models <b>TimeMachine</b> and <b>TMYear</b>).",
+      list: ["Intro", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"],
+      // Referenced club images in the .riv (club_xxx, club_xxx_2) load from wrapped-2026/clubs/.
+      asset: name => /^club_/.test(name) ? `wrapped-2026/clubs/${name.replace(/_2$/, "")}.jpg` : null,
+    },
+  };
+  const key = new URLSearchParams(location.search).get("d");
+  const D = DEMOS[key] || DEMOS.recap;
+  document.title = `${D.title} – Demo Rive`;
+  $("panel").innerHTML = `<h1>${D.title}</h1><div class="desc">${D.desc}</div>
+    <h2>Screens</h2><ol>${D.list.map(s => `<li>${s}</li>`).join("")}</ol>
+    <h2>Controls</h2><ul><li><kbd>←</kbd> <kbd>→</kbd> previous / next screen</li><li><kbd>R</kbd> restart</li>
+    <li>Turn off <b>Autoplay</b> to stay on a screen</li></ul>`;
+
+  let riveApp, vm;
+  function assetLoader(asset, bytes) {
+    if (!asset.isImage || (bytes && bytes.length) || !D.asset) return false;
+    const url = D.asset(asset.name.replace(/\.\w+$/, ""));
+    if (!url) return false;
+    fetch(url).then(r => r.arrayBuffer()).then(b => rive.decodeImage(new Uint8Array(b)))
+      .then(img => { asset.setRenderImage(img); img.unref && img.unref(); }).catch(() => {});
+    return true;
+  }
+  function fire(name) { try { vm && vm.trigger(name).trigger(); } catch (e) { console.warn(e); } }
+
+  riveApp = new rive.Rive({
+    src: D.src, artboard: D.artboard, stateMachines: D.stateMachine,
+    canvas: $("rive"), autoplay: true, autoBind: true, assetLoader,
+    layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+    onLoad: () => {
+      $("loading").remove();
+      riveApp.resizeDrawingSurfaceToCanvas();
+      vm = riveApp.viewModelInstance;
+      if (vm) try { vm.boolean("autoplay").value = $("autoplay").checked; } catch (e) {}
+    },
+    onLoadError: e => { $("loading").textContent = `Could not load ${D.src}. Open the page through a local server.`; console.error(e); },
+  });
+
+  $("btnPrev").onclick = () => fire("prev");
+  $("btnNext").onclick = () => fire("next");
+  $("btnRestart").onclick = () => fire("restart");
+  $("autoplay").onchange = e => { try { vm.boolean("autoplay").value = e.target.checked; } catch (err) {} };
+  addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowRight") fire("next");
+    else if (e.key === "ArrowLeft") fire("prev");
+    else if (e.key === "r" || e.key === "R") fire("restart");
+  });
+  addEventListener("resize", () => riveApp && riveApp.resizeDrawingSurfaceToCanvas());
+})();
+</script>
+</body>
+</html>
