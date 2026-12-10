@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -106,22 +106,22 @@
       <div class="screen" id="screen">
         <div id="placeLayer"><video id="placeVideo" playsinline muted loop preload="auto"></video></div>
         <canvas id="rive"></canvas>
-        <div class="loading" id="loading">Đang tải animation…</div>
+        <div class="loading" id="loading">Loading animation…</div>
       </div>
     </div>
     <div class="controls">
-      <button id="btnNext" title="Phím →">Sau ▶</button>
-      <button id="btnRestart" title="Phím R">↺ Chạy lại</button>
-      <label class="switch"><input type="checkbox" id="autoplay" checked> Tự chạy</label>
-      <label class="switch"><input type="checkbox" id="videoSound"> Tiếng video</label>
+      <button id="btnNext" title="Key →">Next ▶</button>
+      <button id="btnRestart" title="Key R">↺ Restart</button>
+      <label class="switch"><input type="checkbox" id="autoplay" checked> Autoplay</label>
+      <label class="switch"><input type="checkbox" id="videoSound"> Video sound</label>
     </div>
     <div class="tiltbox">
-      <button id="btnGyro">📱 Bật cảm biến nghiêng</button>
-      <label class="switch"><input type="checkbox" id="gyroInvert"> Đảo chiều</label>
-      <span class="meter" id="tiltMeter">nghiêng: 0°</span>
+      <button id="btnGyro">📱 Enable tilt sensor</button>
+      <label class="switch"><input type="checkbox" id="gyroInvert"> Invert</label>
+      <span class="meter" id="tiltMeter">tilt: 0°</span>
     </div>
     <div class="tiltbox" id="simBox">
-      <span>Mô phỏng nghiêng</span>
+      <span>Simulate tilt</span>
       <input type="range" id="tiltSim" min="-60" max="60" step="0.5" value="0">
     </div>
   </section>
@@ -129,31 +129,31 @@
   <aside class="panel">
     <header>
       <nav class="tabs">
-        <a href="index.html?theme=football">⚽ Bóng đá</a>
-        <a href="index.html?theme=stocks">📉 Cổ phiếu</a>
+        <a href="index.html?theme=football">⚽ Football</a>
+        <a href="index.html?theme=stocks">📉 Stocks</a>
         <a href="place.html" class="on">📍 Listening Place</a>
       </nav>
-      <h1>📍 Listening Place 2026 · Dữ liệu</h1>
-      <div class="desc">Chạm giữa màn hình để sang trang ảnh. Ở đó <b>kéo trái/phải</b> để nhìn quanh, hoặc <b>nghiêng điện thoại</b>. Ảnh hoặc video nền nên là panorama khoảng 180°, tỉ lệ bất kỳ (càng rộng càng nhìn quanh được nhiều).</div>
+      <h1>📍 Listening Place 2026 · Data</h1>
+      <div class="desc">Tap the middle of the screen to go to the photo page. There, <b>drag left/right</b> to look around, or <b>tilt your phone</b>. The background image or video should be a roughly 180° panorama, any aspect ratio (the wider it is, the more you can look around).</div>
     </header>
     <div class="scroll" id="form"></div>
     <footer>
-      <button class="primary" id="btnApply">Áp dụng &amp; chạy lại</button>
-      <button id="btnReset">Khôi phục mặc định</button>
-      <button id="btnJson">Nhập / Xuất JSON</button>
+      <button class="primary" id="btnApply">Apply &amp; restart</button>
+      <button id="btnReset">Reset to defaults</button>
+      <button id="btnJson">Import / Export JSON</button>
     </footer>
   </aside>
 </div>
 
 <dialog id="jsonDlg">
   <form method="dialog">
-    <h3 style="margin-top:0">Dữ liệu JSON</h3>
-    <p class="desc">Dán JSON để nạp, hoặc sao chép JSON hiện tại để app dùng lại. Chỉ cần các trường muốn đổi. Ảnh/video là đường dẫn, link https (cho phép CORS) hoặc data URL; file chọn từ máy (blob:) không xuất được.</p>
+    <h3 style="margin-top:0">JSON data</h3>
+    <p class="desc">Paste JSON to load it, or copy the current JSON for the app to reuse. Only the fields you want to change are needed. Images/videos are paths, https links (CORS-enabled) or data URLs; files picked from your computer (blob:) cannot be exported.</p>
     <textarea id="jsonText" spellcheck="false"></textarea>
     <div style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end">
-      <button type="button" id="btnCopyJson">Sao chép</button>
-      <button type="button" class="primary" id="btnLoadJson">Nạp vào animation</button>
-      <button value="close">Đóng</button>
+      <button type="button" id="btnCopyJson">Copy</button>
+      <button type="button" class="primary" id="btnLoadJson">Load into animation</button>
+      <button value="close">Close</button>
     </div>
   </form>
 </dialog>
@@ -184,10 +184,10 @@
     ],
   };
   const TEXTS = [
-    ["intro", "Câu mở đầu", true], ["introSub", "Câu phụ mở đầu", true],
-    ["placeLabel", "Nhãn"], ["placeName", "Tên địa điểm"],
-    ["b1", "Lý do – đầu"], ["b2", "Lý do – nổi bật 1"], ["b3", "Lý do – nối"], ["b4", "Lý do – nổi bật 2"], ["b5", "Lý do – cuối", true],
-    ["lookAround", "Gợi ý nhìn quanh"], ["shareLabel", "Nút chia sẻ"], ["nextLabel", "Nhãn Next"],
+    ["intro", "Opening line", true], ["introSub", "Opening subline", true],
+    ["placeLabel", "Label"], ["placeName", "Place name"],
+    ["b1", "Reason – start"], ["b2", "Reason – highlight 1"], ["b3", "Reason – joiner"], ["b4", "Reason – highlight 2"], ["b5", "Reason – end", true],
+    ["lookAround", "Look-around hint"], ["shareLabel", "Share button"], ["nextLabel", "Next label"],
   ];
   const clone = o => JSON.parse(JSON.stringify(o));
   let data = clone(DEFAULTS);
@@ -208,7 +208,7 @@
     d.appendChild(i); return d;
   }
   function thumb(url, onPick, cls, accept = "image/*") {
-    const th = document.createElement("div"); th.className = "thumb " + (cls || ""); th.textContent = "Chọn ảnh";
+    const th = document.createElement("div"); th.className = "thumb " + (cls || ""); th.textContent = "Choose image";
     paintThumb(th, url);
     const pick = document.createElement("input"); pick.type = "file"; pick.accept = accept; pick.hidden = true;
     pick.onchange = () => pick.files[0] && onPick(URL.createObjectURL(pick.files[0]), th);
@@ -223,19 +223,19 @@
   function buildForm() {
     form.innerHTML = "";
     // --- place media
-    const md = section("Nền địa điểm", "ảnh hoặc video 180°", true);
+    const md = section("Place background", "180° image or video", true);
     const box = document.createElement("div"); box.className = "media";
     box.innerHTML = `
-      <div class="seg" id="mediaType"><button data-v="image">🖼 Ảnh</button><button data-v="video">🎬 Video</button></div>
+      <div class="seg" id="mediaType"><button data-v="image">🖼 Image</button><button data-v="video">🎬 Video</button></div>
       <div id="imgPane">
-        <div class="desc" style="margin-bottom:6px">Bấm hoặc kéo-thả ảnh vào khung. Ảnh panorama ~180° (ví dụ 4096 × 1000). Ảnh giữ nguyên tỉ lệ, khung tự giãn theo.</div>
+        <div class="desc" style="margin-bottom:6px">Click or drag and drop an image onto the box. Use a ~180° panorama (e.g. 4096 × 1000). The image keeps its aspect ratio and the frame stretches to fit.</div>
         <div id="photoThumbHost"></div>
-        <div class="imgrow" style="margin-top:8px"><input id="photoUrl" placeholder="URL ảnh https://…"><button id="photoLoad">Nạp</button></div>
+        <div class="imgrow" style="margin-top:8px"><input id="photoUrl" placeholder="Image URL https://…"><button id="photoLoad">Load</button></div>
       </div>
       <div id="vidPane">
-        <div class="desc" style="margin-bottom:6px">Link file mp4/webm hoặc chọn file từ máy. Video panorama ngang hoặc video thường đều được. Video phát lặp, tắt tiếng (bật bằng "Tiếng video").</div>
-        <div class="imgrow"><input id="videoUrl" placeholder="https://…/place.mp4"><button id="videoLoad">Nạp</button></div>
-        <div class="imgrow"><label class="btn">Chọn file video…<input type="file" id="videoFile" accept="video/*" hidden></label><button id="videoClear">Bỏ video</button></div>
+        <div class="desc" style="margin-bottom:6px">An mp4/webm file link, or choose a file from your computer. Panoramic or regular videos both work. The video loops muted (turn sound on with "Video sound").</div>
+        <div class="imgrow"><input id="videoUrl" placeholder="https://…/place.mp4"><button id="videoLoad">Load</button></div>
+        <div class="imgrow"><label class="btn">Choose video file…<input type="file" id="videoFile" accept="video/*" hidden></label><button id="videoClear">Remove video</button></div>
         <video id="videoPreview" muted playsinline loop></video>
       </div>
       <div class="msrc" id="mediaInfo"></div>`;
@@ -254,10 +254,10 @@
     paintMedia();
 
     // --- card positions: drag the pins on a small copy of the panorama
-    const ps = section("Vị trí thẻ trên ảnh", "kéo thả 3 thẻ", true);
+    const ps = section("Card positions on the photo", "drag the 3 cards", true);
     const map = document.createElement("div"); map.className = "posmap"; map.id = "posMap";
     const hint = document.createElement("div"); hint.className = "poshint";
-    hint.innerHTML = "Kéo các ô <b style='color:var(--accent)'>1 2 3</b> tới chỗ muốn ghim bài hát. Khung nét đứt là phần đang hiện trên điện thoại. Có thể nhập số % chính xác trong mục từng thẻ.";
+    hint.innerHTML = "Drag the <b style='color:var(--accent)'>1 2 3</b> pins to where you want each song pinned. The dashed box is what the phone currently shows. You can enter exact % values in each card's section.";
     ps.append(map, hint);
     data.cards.forEach((c, i) => {
       const pin = document.createElement("div"); pin.className = "pin"; pin.textContent = i + 1; pin.dataset.i = i;
@@ -276,19 +276,19 @@
     paintPosMap();
 
     // --- texts
-    const g = grid(section("Chữ", "mở đầu, địa điểm, lý do", false));
+    const g = grid(section("Text", "opening, place, reasons", false));
     TEXTS.forEach(([k, l, w]) => g.appendChild(field(l, k, data[k], w, v => { data[k] = v; pushText(k, v); })));
 
     // --- cards
     data.cards.forEach((c, i) => {
-      const n = i + 1, cg = grid(section(`Thẻ bài hát #${n}`, "ghim trong ảnh", false));
-      cg.appendChild(field("Tên bài", `card${n}/title`, c.title, false, v => { c.title = v; pushText(`card${n}/title`, v); }));
-      cg.appendChild(field("Nghệ sĩ", `card${n}/artist`, c.artist, false, v => { c.artist = v; pushText(`card${n}/artist`, v); }));
+      const n = i + 1, cg = grid(section(`Song card #${n}`, "pinned on the photo", false));
+      cg.appendChild(field("Song title", `card${n}/title`, c.title, false, v => { c.title = v; pushText(`card${n}/title`, v); }));
+      cg.appendChild(field("Artist", `card${n}/artist`, c.artist, false, v => { c.artist = v; pushText(`card${n}/artist`, v); }));
       const d = document.createElement("div"); d.className = "f wide";
-      d.innerHTML = `<label>Ảnh bìa <code>card${n}/image</code></label>`;
+      d.innerHTML = `<label>Cover image <code>card${n}/image</code></label>`;
       const row = document.createElement("div"); row.className = "imgrow";
       const th = thumb(c.image, (u, t) => { c.image = u; paintThumb(t, u); pushImage(`card${n}/image`, u); });
-      const u = document.createElement("input"); u.placeholder = "URL ảnh…"; u.value = c.image && !c.image.startsWith("blob:") ? c.image : "";
+      const u = document.createElement("input"); u.placeholder = "Image URL…"; u.value = c.image && !c.image.startsWith("blob:") ? c.image : "";
       u.onchange = () => { if (u.value.trim()) { c.image = u.value.trim(); paintThumb(th, c.image); pushImage(`card${n}/image`, c.image); } };
       row.append(th, u); d.appendChild(row); cg.appendChild(d);
       const pct = (k, label) => {
@@ -299,7 +299,7 @@
         f.querySelector("input").type = "number"; f.querySelector("input").step = "0.5";
         f.querySelector("input").id = `pos_${k}_${n}`; return f;
       };
-      cg.append(pct("u", "Ngang trên ảnh (%)"), pct("v", "Dọc trên ảnh (%)"));
+      cg.append(pct("u", "Across the photo (%)"), pct("v", "Down the photo (%)"));
     });
   }
   const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -350,9 +350,9 @@
     const p = $("videoPreview");
     if (data.placeVideo) { if (p.src !== new URL(data.placeVideo, location.href).href) p.src = data.placeVideo; p.classList.add("has"); p.play().catch(() => {}); }
     else { p.removeAttribute("src"); p.classList.remove("has"); }
-    const a = mediaAspect ? `tỉ lệ ${mediaAspect.toFixed(2)}:1 → khung ${Math.round(photoWidthFor(mediaAspect))} × 844 ≈ ${Math.round(180)}°` : "";
+    const a = mediaAspect ? `ratio ${mediaAspect.toFixed(2)}:1 → frame ${Math.round(photoWidthFor(mediaAspect))} × 844 ≈ ${Math.round(180)}°` : "";
     paintPosMap();
-    $("mediaInfo").innerHTML = v ? (data.placeVideo ? `Nguồn: <b>video</b> · ${a}` : "Chưa có video – đang dùng ảnh.") : `Nguồn: <b>ảnh</b> · ${a}`;
+    $("mediaInfo").innerHTML = v ? (data.placeVideo ? `Source: <b>video</b> · ${a}` : "No video – using the image.") : `Source: <b>image</b> · ${a}`;
   }
 
   // ---------------- Rive ----------------
@@ -374,7 +374,7 @@
       const img = await rive.decodeImage(bytes);
       if (token !== imgToken[path]) { img.unref && img.unref(); return; }
       prop.value = img; img.unref && img.unref();
-    } catch (e) { console.error(e); toast(`Không tải được ảnh ${path}`); }
+    } catch (e) { console.error(e); toast(`Could not load image ${path}`); }
   }
   // 1×1 transparent PNG: in video mode the Rive photo is see-through so the <video> behind shows.
   const CLEAR_PNG = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="), c => c.charCodeAt(0));
@@ -391,7 +391,7 @@
     if (useVideo) {
       if (video.src !== new URL(data.placeVideo, location.href).href) {
         video.src = data.placeVideo;
-        await new Promise(res => { video.onloadedmetadata = res; video.onerror = () => { toast("Không phát được video này"); res(); }; });
+        await new Promise(res => { video.onloadedmetadata = res; video.onerror = () => { toast("Could not play this video"); res(); }; });
       }
       if (video.videoWidth) mediaAspect = video.videoWidth / video.videoHeight;
       video.classList.add("on");
@@ -469,12 +469,12 @@
         $("loading").remove();
         riveApp.resizeDrawingSurfaceToCanvas();
         vm = riveApp.viewModelInstance;
-        if (!vm) return toast("File .riv không có view model ListeningPlace");
+        if (!vm) return toast("The .riv file has no ListeningPlace view model");
         vm.boolean("autoplay").value = $("autoplay").checked;
         pushAll();
         requestAnimationFrame(frame);
       },
-      onLoadError: e => { $("loading").textContent = "Không tải được wrapped2026place.riv. Hãy mở trang qua server cục bộ (xem README)."; console.error(e); },
+      onLoadError: e => { $("loading").textContent = "Could not load wrapped2026place.riv. Open the page through a local server (see README)."; console.error(e); },
     });
     window.addEventListener("resize", () => riveApp && riveApp.resizeDrawingSurfaceToCanvas());
   }
@@ -491,26 +491,26 @@
     // low-pass the sensor so the photo glides instead of jittering
     smooth = smooth == null ? t : smooth + (t - smooth) * 0.35;
     setNumber("tilt", smooth);
-    $("tiltMeter").textContent = `nghiêng: ${smooth.toFixed(1)}°`;
+    $("tiltMeter").textContent = `tilt: ${smooth.toFixed(1)}°`;
   }
   async function enableGyro() {
     if (gyroOn) { window.removeEventListener("deviceorientation", onOrient); gyroOn = false; paintGyro(); return; }
-    if (!("DeviceOrientationEvent" in window)) return toast("Trình duyệt không có cảm biến nghiêng");
-    if (!window.isSecureContext) toast("Cảm biến cần trang https:// (hoặc localhost)");
+    if (!("DeviceOrientationEvent" in window)) return toast("This browser has no tilt sensor");
+    if (!window.isSecureContext) toast("The sensor needs an https:// page (or localhost)");
     try {
       if (typeof DeviceOrientationEvent.requestPermission === "function") {   // iOS 13+
         const r = await DeviceOrientationEvent.requestPermission();
-        if (r !== "granted") return toast("Chưa cấp quyền cảm biến");
+        if (r !== "granted") return toast("Sensor permission not granted");
       }
-    } catch (e) { return toast("Không xin được quyền cảm biến"); }
+    } catch (e) { return toast("Could not request sensor permission"); }
     smooth = null;
     window.addEventListener("deviceorientation", onOrient);
     gyroOn = true; paintGyro();
-    setTimeout(() => { if (gyroOn && smooth == null) toast("Không nhận được dữ liệu nghiêng (máy tính thường không có cảm biến)"); }, 1500);
+    setTimeout(() => { if (gyroOn && smooth == null) toast("No tilt data received (computers usually have no sensor)"); }, 1500);
   }
   function paintGyro() {
     $("btnGyro").classList.toggle("on", gyroOn);
-    $("btnGyro").textContent = gyroOn ? "📱 Đang theo độ nghiêng" : "📱 Bật cảm biến nghiêng";
+    $("btnGyro").textContent = gyroOn ? "📱 Following tilt" : "📱 Enable tilt sensor";
   }
   $("btnGyro").onclick = enableGyro;
   // Android/desktop Chrome need no permission: start on its own if the sensor is there.
@@ -518,7 +518,7 @@
     const probe = e => { window.removeEventListener("deviceorientation", probe); if (e.gamma != null && !gyroOn) enableGyro(); };
     window.addEventListener("deviceorientation", probe);
   }
-  $("tiltSim").oninput = e => { const t = +e.target.value; setNumber("tilt", t); $("tiltMeter").textContent = `nghiêng: ${t.toFixed(1)}°`; };
+  $("tiltSim").oninput = e => { const t = +e.target.value; setNumber("tilt", t); $("tiltMeter").textContent = `tilt: ${t.toFixed(1)}°`; };
 
   // ---------------- Controls ----------------
   $("btnNext").onclick = () => fire("next");
@@ -528,13 +528,13 @@
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === "ArrowRight") fire("next"); else if (e.key === "r") fire("restart");
   });
-  $("btnApply").onclick = () => { pushAll(); fire("restart"); toast("Đã áp dụng"); };
-  $("btnReset").onclick = () => { data = clone(DEFAULTS); buildForm(); pushAll(); fire("restart"); toast("Đã khôi phục mặc định"); };
+  $("btnApply").onclick = () => { pushAll(); fire("restart"); toast("Applied"); };
+  $("btnReset").onclick = () => { data = clone(DEFAULTS); buildForm(); pushAll(); fire("restart"); toast("Defaults restored"); };
   $("btnJson").onclick = () => { $("jsonText").value = JSON.stringify(exportable(), null, 2); $("jsonDlg").showModal(); };
-  $("btnCopyJson").onclick = () => navigator.clipboard.writeText($("jsonText").value).then(() => toast("Đã sao chép"));
+  $("btnCopyJson").onclick = () => navigator.clipboard.writeText($("jsonText").value).then(() => toast("Copied"));
   $("btnLoadJson").onclick = () => {
-    try { loadData(JSON.parse($("jsonText").value)); $("jsonDlg").close(); toast("Đã nạp dữ liệu"); }
-    catch (e) { toast("JSON không hợp lệ"); }
+    try { loadData(JSON.parse($("jsonText").value)); $("jsonDlg").close(); toast("Data loaded"); }
+    catch (e) { toast("Invalid JSON"); }
   };
   function exportable() {
     const o = clone(data), strip = v => (typeof v === "string" && v.startsWith("blob:")) ? "" : v;

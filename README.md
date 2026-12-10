@@ -21,7 +21,7 @@ Chạm giữa màn hình để sang trang ảnh. Ở đó người dùng **kéo 
 - **Nền:** chọn 🖼 Ảnh hoặc 🎬 Video (mp4/webm, link hoặc file từ máy). Ảnh và video giữ nguyên tỉ lệ. Khung panorama rộng `844 × tỉ lệ` px và cả chiều ngang tương ứng 180°. Ảnh ~4:1 (ví dụ 4096 × 1000) cho cảm giác nhìn quanh tốt nhất. `place/sample_pano.mp4` là video mẫu để thử.
 - **Vị trí thẻ:** mục "Vị trí thẻ trên ảnh" có bản thu nhỏ của panorama. Kéo các ô 1 2 3 để ghim bài hát, hoặc nhập % trong mục từng thẻ. Vị trí lưu thành `cardN/u, v`: tâm thẻ tính theo tỉ lệ 0–1 của chiều ngang và chiều dọc ảnh, nên đổi ảnh khác bề ngang thì thẻ vẫn ở đúng chỗ. Script trong Rive tự đổi `u, v` ra pixel `cardN/x, y`.
 - **Video:** Rive không phát được video. Trang đặt `<video>` **sau** canvas, đổi ảnh Rive thành ảnh trong suốt và di chuyển video theo `panX` và `photoWidth` mỗi khung hình. Video trượt lên cùng trang khi `onPlace` bật.
-- **Nghiêng:** Rive không đọc được cảm biến. Trang đọc `deviceorientation` (gamma khi cầm dọc, beta khi cầm ngang) rồi ghi vào `tilt` (độ). iOS cần bấm "📱 Bật cảm biến nghiêng" để cấp quyền. Cảm biến chỉ chạy trên **https://** (hoặc localhost), nên thử trên điện thoại phải mở trang qua https. Có công tắc "Đảo chiều" và thanh "Mô phỏng nghiêng" để thử trên máy tính.
+- **Nghiêng:** Rive không đọc được cảm biến. Trang đọc `deviceorientation` (gamma khi cầm dọc, beta khi cầm ngang) rồi ghi vào `tilt` (độ). iOS cần bấm "📱 Enable tilt sensor" để cấp quyền. Cảm biến chỉ chạy trên **https://** (hoặc localhost), nên thử trên điện thoại phải mở trang qua https. Có công tắc "Invert" và thanh "Simulate tilt" để thử trên máy tính.
 - **Trường ViewModel `ListeningPlace`:** chữ `intro, introSub, placeLabel, placeName, b1..b5, lookAround, shareLabel, nextLabel`; ảnh `placePhoto`; thẻ `card1..3/title, artist, image, u, v`; số `tilt` (app ghi), `photoWidth` (app ghi), `panX`, `cardsX`, `onPlace` (script ghi); trigger `next`, `restart`.
 - **Nhúng vào app:** `window.loadPlace({...})`, `window.placeControl("next"|"restart")`, `window.setPlaceTilt(độ)` (app native tự đọc cảm biến), hoặc `postMessage({type:"place:load"|"place:control"|"place:tilt", ...})`.
 
@@ -52,7 +52,7 @@ Rive không phát được video, nên trang đặt video (thẻ `<video>` hoặ
 Video nên quay dọc. Video được cắt kiểu cover để lấp khung 390 × 844.
 
 ### YouTube
-- Trang nhúng trình phát YouTube (IFrame API) **sau** canvas. Video tắt tiếng, không có nút điều khiển và tự lặp. Công tắc "Tiếng video" dùng để bật tiếng.
+- Trang nhúng trình phát YouTube (IFrame API) **sau** canvas. Video tắt tiếng, không có nút điều khiển và tự lặp. Công tắc "Video sound" dùng để bật tiếng.
 - **Shorts** (dọc 9:16) lấp khung đẹp nhất. Video ngang 16:9 ở chế độ "Lấp đầy" chỉ giữ dải giữa của khung hình.
 - Iframe được làm cao hơn khung nên thanh tiêu đề YouTube nằm ngoài vùng nhìn thấy. Nút play/pause của YouTube có thể hiện thoáng qua lúc video vừa bắt đầu.
 - Video mà chủ kênh tắt quyền nhúng sẽ báo lỗi "không cho nhúng".

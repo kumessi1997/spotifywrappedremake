@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -97,46 +97,46 @@
         <video id="stageVideo" playsinline muted loop preload="auto"></video>
         <div id="ytHost"><div id="ytPlayer"></div></div>
         <canvas id="rive"></canvas>
-        <div class="loading" id="loading">Đang tải animation…</div>
+        <div class="loading" id="loading">Loading animation…</div>
       </div>
     </div>
     <div class="controls">
-      <button id="btnPrev" title="Phím ←">◀ Trước</button>
-      <button id="btnRestart" title="Phím R">↺ Chạy lại</button>
-      <button id="btnNext" title="Phím →">Sau ▶</button>
-      <label class="switch"><input type="checkbox" id="autoplay" checked> Tự chạy</label>
-      <label class="switch"><input type="checkbox" id="videoSound"> Tiếng video</label>
+      <button id="btnPrev" title="Key ←">◀ Prev</button>
+      <button id="btnRestart" title="Key R">↺ Restart</button>
+      <button id="btnNext" title="Key →">Next ▶</button>
+      <label class="switch"><input type="checkbox" id="autoplay" checked> Autoplay</label>
+      <label class="switch"><input type="checkbox" id="videoSound"> Video sound</label>
     </div>
   </section>
 
   <aside class="panel">
     <header>
       <nav class="tabs" id="tabs">
-        <a href="?theme=football" data-theme="football">⚽ Bóng đá</a>
-        <a href="?theme=stocks" data-theme="stocks">📉 Cổ phiếu</a>
+        <a href="?theme=football" data-theme="football">⚽ Football</a>
+        <a href="?theme=stocks" data-theme="stocks">📉 Stocks</a>
         <a href="place.html">📍 Listening Place</a>
       </nav>
-      <h1 id="title">⚽ Football Wrapped 2026 · Dữ liệu</h1>
-      <div class="desc">Sửa chữ, thay ảnh (bấm ô ảnh hoặc kéo-thả file vào), ghép video cho hạng #2. Chữ đổi ngay khi gõ; ảnh và video đổi khi chọn xong.</div>
+      <h1 id="title">⚽ Football Wrapped 2026 · Data</h1>
+      <div class="desc">Edit text, swap images (click an image box or drag and drop a file onto it), and add a video for rank #2. Text updates as you type; images and video update once selected.</div>
     </header>
     <div class="scroll" id="form"></div>
     <footer>
-      <button class="primary" id="btnApply">Áp dụng &amp; chạy lại</button>
-      <button id="btnReset">Khôi phục mặc định</button>
-      <button id="btnJson">Nhập / Xuất JSON</button>
+      <button class="primary" id="btnApply">Apply &amp; restart</button>
+      <button id="btnReset">Reset to defaults</button>
+      <button id="btnJson">Import / Export JSON</button>
     </footer>
   </aside>
 </div>
 
 <dialog id="jsonDlg">
   <form method="dialog">
-    <h3 style="margin-top:0">Dữ liệu JSON</h3>
-    <p class="desc">Dán JSON để nạp, hoặc sao chép JSON hiện tại để app dùng lại. Chỉ cần các trường muốn đổi. Ảnh/video là đường dẫn, link https (cho phép CORS) hoặc data URL; file chọn từ máy (blob:) không xuất được.</p>
+    <h3 style="margin-top:0">JSON data</h3>
+    <p class="desc">Paste JSON to load it, or copy the current JSON for the app to reuse. Only the fields you want to change are needed. Images/videos are paths, https links (CORS-enabled) or data URLs; files picked from your computer (blob:) cannot be exported.</p>
     <textarea id="jsonText" spellcheck="false"></textarea>
     <div style="display:flex; gap:8px; margin-top:10px; justify-content:flex-end">
-      <button type="button" id="btnCopyJson">Sao chép</button>
-      <button type="button" class="primary" id="btnLoadJson">Nạp vào animation</button>
-      <button value="close">Đóng</button>
+      <button type="button" id="btnCopyJson">Copy</button>
+      <button type="button" class="primary" id="btnLoadJson">Load into animation</button>
+      <button value="close">Close</button>
     </div>
   </form>
 </dialog>
@@ -154,7 +154,7 @@
   const THEMES = {
     football: {
       title: "⚽ Football Wrapped 2026", src: "wrapped2026.riv",
-      nameLabel: "Tên (cầu thủ)", subLabel: "Phụ đề (CLB)",
+      nameLabel: "Name (player)", subLabel: "Subtitle (club)",
       defaults: {
         headlineNum: "312", headline: " players kept you company",
         sub: "But one rose above them all. Cue the countdown.",
@@ -173,17 +173,17 @@
     // Troll edition: most-traded stocks of 2026, all in the red. Numbers are made up for the demo.
     stocks: {
       title: "📉 Stocks Wrapped 2026", src: "wrapped2026stocks.riv",
-      nameLabel: "Mã cổ phiếu", subLabel: "Phụ đề (công ty · % lỗ)",
+      nameLabel: "Ticker", subLabel: "Subtitle (company · % loss)",
       defaults: {
-        headlineNum: "47", headline: " mã cổ phiếu đã ghé qua tài khoản bạn",
-        sub: "Nhưng chỉ 3 mã đủ sức làm bạn mất ngủ cả năm. Đếm ngược nỗi đau nào.",
-        topLabel: "Mã đốt tiền số 1 của bạn", listTitle: "Top mã đốt tiền 2026", shareLabel: "Chia sẻ nỗi đau",
+        headlineNum: "47", headline: " stocks passed through your account",
+        sub: "But only 3 had what it takes to keep you up all year. Cue the countdown of pain.",
+        topLabel: "Your #1 money burner", listTitle: "Top money burners 2026", shareLabel: "Share the pain",
         songs: [
-          { title: "FPT", artist: "FPT Corp · ▼ 41,2%", notePre: "Mua vì tin vào AI, giữ vì tin vào phép màu. Kết quả: ", noteHi: "-41,2%", notePost: ". AI cũng không cứu nổi bạn.", cover: S("FPT") },
-          { title: "HPG", artist: "Hòa Phát · ▼ 34,8%", notePre: "Thép thì cứng, tài khoản bạn thì mềm. Đu đỉnh xong rơi một mạch ", noteHi: "-34,8%", notePost: ". Cắt lỗ là gì, bạn chưa nghe bao giờ.", cover: S("HPG") },
-          { title: "VCB", artist: "Vietcombank · ▼ 27,4%", notePre: "Mã ngân hàng \"an toàn nhất sàn\" mà bạn vẫn lỗ ", noteHi: "-27,4%", notePost: ". Gửi tiết kiệm có phải sướng hơn không? Ra đê mà ở.", cover: S("VCB") },
-          { title: "SSI", artist: "Chứng khoán SSI · ▼ 19,6%", notePre: "", noteHi: "", notePost: "", cover: S("SSI") },
-          { title: "MWG", artist: "Thế Giới Di Động · ▼ 15,3%", notePre: "", noteHi: "", notePost: "", cover: S("MWG") },
+          { title: "FPT", artist: "FPT Corp · ▼ 41.2%", notePre: "Bought it believing in AI, held it believing in miracles. Result: ", noteHi: "-41.2%", notePost: ". Not even AI could save you.", cover: S("FPT") },
+          { title: "HPG", artist: "Hoa Phat · ▼ 34.8%", notePre: "The steel is hard, your account is soft. Bought the top, then fell straight ", noteHi: "-34.8%", notePost: ". Stop-loss? Never heard of it.", cover: S("HPG") },
+          { title: "VCB", artist: "Vietcombank · ▼ 27.4%", notePre: "The \"safest bank on the exchange\" and you still lost ", noteHi: "-27.4%", notePost: ". A savings account would have been nicer, no?", cover: S("VCB") },
+          { title: "SSI", artist: "SSI Securities · ▼ 19.6%", notePre: "", noteHi: "", notePost: "", cover: S("SSI") },
+          { title: "MWG", artist: "Mobile World · ▼ 15.3%", notePre: "", noteHi: "", notePost: "", cover: S("MWG") },
         ],
         pool: ["VNM","VIC","VHM","MSN","TCB","MBB","ACB","VPB","STB","GAS","POW","DGC","NVL"].map(S),
         video: "", videoStart: 0, videoFit: "cover", videoPoster: S("POSTER"),
@@ -194,17 +194,17 @@
   const T = THEMES[THEME];
   const DEFAULTS = T.defaults;
   document.title = `${T.title} – Demo Rive`;
-  $("title").textContent = `${T.title} · Dữ liệu`;
+  $("title").textContent = `${T.title} · Data`;
   [...$("tabs").children].forEach(a => a.classList.toggle("on", a.dataset.theme === THEME));
   const clone = o => JSON.parse(JSON.stringify(o));
   let data = clone(DEFAULTS);
 
   // ---------------- Form ----------------
   const TEXT_TOP = [
-    ["headlineNum", "Số ở câu mở đầu"], ["headline", "Câu mở đầu"], ["sub", "Câu phụ", true],
-    ["topLabel", "Nhãn hạng #1"], ["listTitle", "Tiêu đề Top 5"], ["shareLabel", "Nút chia sẻ"],
+    ["headlineNum", "Opening number"], ["headline", "Opening line"], ["sub", "Subline", true],
+    ["topLabel", "Rank #1 label"], ["listTitle", "Top 5 title"], ["shareLabel", "Share button"],
   ];
-  const SONG_FIELDS = [["title",T.nameLabel],["artist",T.subLabel],["notePre","Ghi chú – đầu"],["noteHi","Ghi chú – nổi bật"],["notePost","Ghi chú – cuối", true]];
+  const SONG_FIELDS = [["title",T.nameLabel],["artist",T.subLabel],["notePre","Note – start"],["noteHi","Note – highlight"],["notePost","Note – end", true]];
   const form = $("form");
 
   function field(label, path, value, wide) {
@@ -219,12 +219,12 @@
     d.innerHTML = `<label>${label} <code>${path}</code></label>`;
     const row = document.createElement("div"); row.className = "imgrow";
     const th = thumb(path, url);
-    const u = document.createElement("input"); u.placeholder = "URL ảnh…"; u.value = url && !url.startsWith("blob:") ? url : "";
+    const u = document.createElement("input"); u.placeholder = "Image URL…"; u.value = url && !url.startsWith("blob:") ? url : "";
     u.onchange = () => { if (u.value.trim()) setImage(path, u.value.trim(), th); };
     row.append(th, u); d.appendChild(row); return d;
   }
   function thumb(path, url) {
-    const th = document.createElement("div"); th.className = "thumb"; th.textContent = "Chọn ảnh"; th.dataset.path = path;
+    const th = document.createElement("div"); th.className = "thumb"; th.textContent = "Choose image"; th.dataset.path = path;
     paintThumb(th, url);
     const pick = document.createElement("input"); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
     pick.onchange = () => pick.files[0] && setImage(path, URL.createObjectURL(pick.files[0]), th);
@@ -244,31 +244,31 @@
 
   function buildForm() {
     form.innerHTML = "";
-    let g = section("Chữ chung", "mở đầu, nhãn", true);
+    let g = section("General text", "opening, labels", true);
     TEXT_TOP.forEach(([k, l, w]) => g.appendChild(field(l, k, data[k], w)));
     data.songs.forEach((s, i) => {
       const n = i + 1;
-      g = section(`Hạng #${n}`, n === 2 ? "· có video" : "", n <= 1);
+      g = section(`Rank #${n}`, n === 2 ? "· has video" : "", n <= 1);
       SONG_FIELDS.forEach(([k, l, w]) => g.appendChild(field(l, `song${n}/${k}`, s[k], w)));
-      g.appendChild(imgField("Ảnh bìa / logo", `song${n}/cover`, s.cover, true));
+      g.appendChild(imgField("Cover / logo", `song${n}/cover`, s.cover, true));
     });
     // video
     const det = document.createElement("details"); det.open = true;
-    det.innerHTML = `<summary><span>Video hạng #2<span class="tag">chạy sau cú zoom</span></span></summary>`;
+    det.innerHTML = `<summary><span>Rank #2 video<span class="tag">plays after the zoom</span></span></summary>`;
     const vb = document.createElement("div"); vb.className = "video-box";
-    vb.innerHTML = `<div class="desc">Dán link <b>YouTube</b> (watch, youtu.be, Shorts) hoặc link file mp4/webm, hoặc chọn file từ máy. Video phủ màn hình 390 × 844; chữ, header và thanh tiến trình vẫn nằm trên video. YouTube Shorts (dọc) lấp khung đẹp nhất.</div>
-      <div class="imgrow"><input id="videoUrl" placeholder="https://youtu.be/…  hoặc  https://…/clip.mp4"><button id="videoLoad">Nạp</button></div>
-      <div class="imgrow"><label class="btn">Chọn file video…<input type="file" id="videoFile" accept="video/*" hidden></label><button id="videoClear">Bỏ video</button></div>
+    vb.innerHTML = `<div class="desc">Paste a <b>YouTube</b> link (watch, youtu.be, Shorts) or an mp4/webm file link, or choose a file from your computer. The video fills the 390 × 844 screen; text, header and progress bar stay on top of it. Vertical YouTube Shorts fill the frame best.</div>
+      <div class="imgrow"><input id="videoUrl" placeholder="https://youtu.be/…  or  https://…/clip.mp4"><button id="videoLoad">Load</button></div>
+      <div class="imgrow"><label class="btn">Choose video file…<input type="file" id="videoFile" accept="video/*" hidden></label><button id="videoClear">Remove video</button></div>
       <div class="grid" style="padding:0">
-        <div class="f"><label>Bắt đầu từ giây <code>videoStart</code></label><input id="videoStart" type="number" min="0" step="1"></div>
-        <div class="f"><label>Khớp khung <code>videoFit</code></label><div class="seg" id="videoFit"><button data-v="cover">Lấp đầy (cắt)</button><button data-v="contain">Vừa khung</button></div></div>
+        <div class="f"><label>Start at second <code>videoStart</code></label><input id="videoStart" type="number" min="0" step="1"></div>
+        <div class="f"><label>Fit <code>videoFit</code></label><div class="seg" id="videoFit"><button data-v="cover">Fill (crop)</button><button data-v="contain">Fit inside</button></div></div>
       </div>
       <div class="vsrc" id="videoSrc"></div>
       <video id="videoPreview" muted playsinline controls></video>
       <img class="yt-thumb" id="ytThumb" alt="">`;
     det.appendChild(vb); form.appendChild(det);
     const vg = document.createElement("div"); vg.className = "grid"; det.appendChild(vg);
-    vg.appendChild(imgField("Poster (tuỳ chọn, hiện khi chưa có video)", "videoPoster", data.videoPoster, true));
+    vg.appendChild(imgField("Poster (optional, shown when there is no video)", "videoPoster", data.videoPoster, true));
     $("videoFile").onchange = e => e.target.files[0] && setVideo(URL.createObjectURL(e.target.files[0]));
     $("videoUrl").value = data.video && !data.video.startsWith("blob:") ? data.video : "";
     const loadUrl = () => {
@@ -285,7 +285,7 @@
     paintFit(); paintVideoPreview();
     // pool
     const pd = document.createElement("details");
-    pd.innerHTML = `<summary><span>Ảnh nền lưới<span class="tag">pool1 … pool13</span></span></summary>`;
+    pd.innerHTML = `<summary><span>Grid background images<span class="tag">pool1 … pool13</span></span></summary>`;
     const pg = document.createElement("div"); pg.className = "pool";
     data.pool.forEach((u, i) => pg.appendChild(thumb(`pool${i + 1}`, u)));
     pd.appendChild(pg); form.appendChild(pd);
@@ -316,7 +316,7 @@
       const img = await rive.decodeImage(bytes);
       if (token !== imgToken[path]) { img.unref && img.unref(); return; }
       prop.value = img; img.unref && img.unref();
-    } catch (e) { console.error(e); toast(`Không tải được ảnh ${path}`); }
+    } catch (e) { console.error(e); toast(`Could not load image ${path}`); }
   }
   function setImage(path, url, th) { setPath(path, url); if (th) paintThumb(th, url); pushImage(path, url); }
 
@@ -350,9 +350,9 @@
     if (data.video && !id) { if (p.src !== data.video) p.src = data.video; } else p.removeAttribute("src");
     th.classList.toggle("has", !!id);
     if (id) th.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; else th.removeAttribute("src");
-    src.innerHTML = !data.video ? "Chưa có video – khung VIDEO SLOT sẽ hiện." :
-      id ? `Nguồn: <b>YouTube</b> · ${id}${isShorts(data.video) ? " · Shorts (dọc)" : " · ngang 16:9"}` :
-      `Nguồn: <b>file video</b>`;
+    src.innerHTML = !data.video ? "No video – the VIDEO SLOT placeholder will show." :
+      id ? `Source: <b>YouTube</b> · ${id}${isShorts(data.video) ? " · Shorts (vertical)" : " · landscape 16:9"}` :
+      `Source: <b>video file</b>`;
   }
 
   // YouTube IFrame API (loaded on first use)
@@ -381,7 +381,7 @@
           // The browser/YouTube can pause a muted embed on its own (e.g. while it is still fading in).
           // While scene #2 is on screen, resume it.
           onStateChange: e => { if (ytWant && (e.data === 2 || e.data === 5 || e.data === -1)) setTimeout(() => ytWant && ytPlayer.playVideo(), 150); },
-          onError: e => toast(e.data === 101 || e.data === 150 ? "Video YouTube này không cho nhúng" : "Không phát được video YouTube"),
+          onError: e => toast(e.data === 101 || e.data === 150 ? "This YouTube video does not allow embedding" : "Could not play the YouTube video"),
         },
       });
     });
@@ -475,7 +475,7 @@
         storyVM.boolean("autoplay").value = $("autoplay").checked;
         pushAll();
       },
-      onLoadError: e => { $("loading").textContent = `Không tải được ${T.src}`+". Hãy mở trang qua server cục bộ (xem README)."; console.error(e); },
+      onLoadError: e => { $("loading").textContent = `Could not load ${T.src}`+". Open the page through a local server (see README)."; console.error(e); },
     });
     riveApp.on(rive.EventType.RiveEvent, e => {
       const m = /^scene(\d)$/.exec(e.data && e.data.name || ""); if (!m) return;
@@ -495,14 +495,14 @@
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === "ArrowRight") fire("next"); else if (e.key === "ArrowLeft") fire("prev"); else if (e.key === "r") fire("restart");
   });
-  $("btnApply").onclick = () => { pushAll(); fire("restart"); toast("Đã áp dụng"); };
-  $("btnReset").onclick = () => { data = clone(DEFAULTS); buildForm(); pushAll(); fire("restart"); toast("Đã khôi phục mặc định"); };
+  $("btnApply").onclick = () => { pushAll(); fire("restart"); toast("Applied"); };
+  $("btnReset").onclick = () => { data = clone(DEFAULTS); buildForm(); pushAll(); fire("restart"); toast("Defaults restored"); };
 
   $("btnJson").onclick = () => { $("jsonText").value = JSON.stringify(exportable(), null, 2); $("jsonDlg").showModal(); };
-  $("btnCopyJson").onclick = () => navigator.clipboard.writeText($("jsonText").value).then(() => toast("Đã sao chép"));
+  $("btnCopyJson").onclick = () => navigator.clipboard.writeText($("jsonText").value).then(() => toast("Copied"));
   $("btnLoadJson").onclick = () => {
-    try { loadData(JSON.parse($("jsonText").value)); $("jsonDlg").close(); toast("Đã nạp dữ liệu"); }
-    catch (e) { toast("JSON không hợp lệ"); }
+    try { loadData(JSON.parse($("jsonText").value)); $("jsonDlg").close(); toast("Data loaded"); }
+    catch (e) { toast("Invalid JSON"); }
   };
   function exportable() {
     const o = clone(data); const strip = v => (typeof v === "string" && v.startsWith("blob:")) ? "" : v;
